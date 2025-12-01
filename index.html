@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pattern Studio | Minecraft Blocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">Pattern Studio</div>
+      <nav class="links">
+        <a href="#how-it-works">Comment ça marche</a>
+        <a href="#generator">Générateur</a>
+        <a href="#export">Export</a>
+      </nav>
+      <div class="badge">IA + Minecraft</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__content">
+          <p class="eyebrow">Atelier visuel</p>
+          <h1>Composez un motif de blocs Minecraft avec une IA embarquée</h1>
+          <p class="lede">Chargez votre pack de textures, ajustez l'énergie créative et laissez l'algorithme générer un patchwork élégant, prêt à être exporté.</p>
+          <div class="hero__actions">
+            <label class="button button--primary" for="texture-upload">Importer un pack</label>
+            <button class="button button--ghost" id="use-demo">Utiliser le pack démo</button>
+          </div>
+          <p class="hint">Formats : .zip avec des PNG ou JPEG. Chaque bloc est automatiquement détecté.</p>
+        </div>
+        <div class="hero__preview">
+          <canvas id="hero-canvas" width="360" height="360" aria-label="aperçu du motif"></canvas>
+        </div>
+      </section>
+
+      <section class="panel" id="generator">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Générateur</p>
+            <h2>Textures, paramètres et IA</h2>
+            <p class="text-muted">L'algorithme équilibre variété et cohérence grâce à un bruit dirigé et une pondération par proximité. Ajustez les curseurs puis lancez.</p>
+          </div>
+          <div class="cta-group">
+            <label class="button" for="texture-upload">Ajouter des textures</label>
+            <input id="texture-upload" type="file" accept=".zip" hidden />
+          </div>
+        </div>
+
+        <div class="grid two-col">
+          <div class="card controls">
+            <div class="control">
+              <div class="control__label">
+                <span>Taille du motif</span>
+                <span id="size-label" class="text-muted">18 x 18</span>
+              </div>
+              <input type="range" id="size" min="10" max="30" value="18" />
+            </div>
+            <div class="control">
+              <div class="control__label">
+                <span>Énergie créative</span>
+                <span id="variety-label" class="text-muted">0.55</span>
+              </div>
+              <input type="range" id="variety" min="0" max="1" step="0.01" value="0.55" />
+            </div>
+            <div class="control">
+              <div class="control__label">
+                <span>Structure</span>
+                <span id="structure-label" class="text-muted">0.40</span>
+              </div>
+              <input type="range" id="structure" min="0" max="1" step="0.01" value="0.4" />
+            </div>
+            <div class="control">
+              <div class="control__label">
+                <span>Graine</span>
+                <button class="chip" id="random-seed">Nouveau tirage</button>
+              </div>
+              <input type="number" id="seed" value="1337" min="1" step="1" />
+            </div>
+            <div class="actions">
+              <button id="generate" class="button button--primary">Générer un motif</button>
+              <button id="reset-textures" class="button button--ghost">Réinitialiser les textures</button>
+            </div>
+          </div>
+
+          <div class="card upload">
+            <div class="upload__header">
+              <h3>Textures détectées</h3>
+              <p class="text-muted" id="texture-count">0 bloc(s) prêt(s)</p>
+            </div>
+            <div class="texture-grid" id="texture-grid" aria-live="polite"></div>
+            <div class="upload__hint">Glissez-déposez un .zip ou utilisez le bouton « Ajouter des textures ».</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="preview">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Aperçu</p>
+            <h2>Motif généré</h2>
+            <p class="text-muted">Affichage fidèle aux blocs du pack de textures. Exportez en PNG pour vos plans ou inspirations.</p>
+          </div>
+          <div class="cta-group" id="export">
+            <button class="button" id="download">Télécharger le PNG</button>
+          </div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="pattern-canvas" width="720" height="720" aria-label="motif IA"></canvas>
+        </div>
+      </section>
+
+      <section class="panel" id="how-it-works">
+        <div class="info-grid">
+          <div class="info-card">
+            <p class="eyebrow">1. Pack de textures</p>
+            <h3>Détection automatique</h3>
+            <p class="text-muted">On extrait chaque PNG ou JPEG du .zip. Aucun besoin de structure particulière, nous indexons tout ce qui ressemble à un bloc.</p>
+          </div>
+          <div class="info-card">
+            <p class="eyebrow">2. IA créatrice</p>
+            <h3>Bruit dirigé</h3>
+            <p class="text-muted">Un générateur pseudo-aléatoire s'appuie sur un champ de bruit lissé pour alterner répétition et découverte selon vos curseurs.</p>
+          </div>
+          <div class="info-card">
+            <p class="eyebrow">3. Export</p>
+            <h3>Canvas haute fidélité</h3>
+            <p class="text-muted">Le motif final est peint sur un canvas 1:1. Un clic sur « Télécharger » enregistre un PNG prêt à intégrer votre moodboard.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Pattern Studio — conçu pour les créateur·ice·s Minecraft. Sobre, futuriste, sans néon.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
