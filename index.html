@@ -1,146 +1,110 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pattern Studio | Minecraft Blocks</title>
+  <title>BlockForge Studio | Minecraft to 3D Desktop Pipeline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-  <div class="page">
+  <div class="layout">
     <header class="topbar">
-      <div class="brand">Pattern Studio</div>
-      <nav class="links">
-        <a href="#how-it-works">Comment ça marche</a>
-        <a href="#generator">Générateur</a>
-        <a href="#export">Export</a>
-      </nav>
-      <div class="badge">IA + Minecraft</div>
+      <div>
+        <p class="eyebrow">Desktop pipeline concept</p>
+        <h1>BlockForge Studio</h1>
+      </div>
+      <div class="topbar__badge">Modded-safe Minecraft to OBJ / GLTF / USD</div>
     </header>
 
-    <main>
-      <section class="hero">
-        <div class="hero__content">
-          <p class="eyebrow">Atelier visuel</p>
-          <h1>Composez un motif de blocs Minecraft avec une IA embarquée</h1>
-          <p class="lede">Chargez votre pack de textures, ajustez l'énergie créative et laissez l'algorithme générer un patchwork élégant, prêt à être exporté.</p>
-          <div class="hero__actions">
-            <label class="button button--primary" for="texture-upload">Importer un pack</label>
-            <button class="button button--ghost" id="use-demo">Utiliser le pack démo</button>
-          </div>
-          <p class="hint">Formats : .zip avec des PNG ou JPEG. Chaque bloc est automatiquement détecté.</p>
-        </div>
-        <div class="hero__preview">
-          <canvas id="hero-canvas" width="360" height="360" aria-label="aperçu du motif"></canvas>
-        </div>
+    <main class="grid">
+      <section class="panel">
+        <h2>Project Input</h2>
+        <p class="muted">Load schematic files or full worlds for chunk-streamed conversion.</p>
+        <input id="project-input" type="file" accept=".schem,.schematic,.litematic,.nbt" />
+        <button id="load-demo" class="button">Load Demo Megabuild</button>
+        <ul id="project-list" class="list"></ul>
       </section>
 
-      <section class="panel" id="generator">
-        <div class="panel__header">
+      <section class="panel">
+        <h2>Texture Pack Manager</h2>
+        <p class="muted">Supports resource packs, mod .jar files, and extracted assets folders.</p>
+        <input id="asset-input" type="file" multiple accept=".zip,.jar" />
+        <button id="load-vanilla" class="button button--ghost">Attach Vanilla + Example Mod</button>
+        <ul id="asset-list" class="list"></ul>
+      </section>
+
+      <section class="panel panel--wide">
+        <div class="split">
           <div>
-            <p class="eyebrow">Générateur</p>
-            <h2>Textures, paramètres et IA</h2>
-            <p class="text-muted">L'algorithme équilibre variété et cohérence grâce à un bruit dirigé et une pondération par proximité. Ajustez les curseurs puis lancez.</p>
-          </div>
-          <div class="cta-group">
-            <label class="button" for="texture-upload">Ajouter des textures</label>
-            <input id="texture-upload" type="file" accept=".zip" hidden />
-          </div>
-        </div>
-
-        <div class="grid two-col">
-          <div class="card controls">
-            <div class="control">
-              <div class="control__label">
-                <span>Taille du motif</span>
-                <span id="size-label" class="text-muted">18 x 18</span>
-              </div>
-              <input type="range" id="size" min="10" max="30" value="18" />
+            <h2>Conversion Pipeline</h2>
+            <p class="muted">Chunk streaming, hidden-face removal, instancing merge, UV atlas mapping, and multi-thread simulation.</p>
+            <div class="controls">
+              <label><input type="checkbox" id="remove-hidden" checked /> Remove hidden faces</label>
+              <label><input type="checkbox" id="merge-geometry" checked /> Merge identical geometry</label>
+              <label><input type="checkbox" id="generate-lod" /> Generate LOD chain</label>
+              <label>Model scale <input id="model-scale" type="number" step="0.1" min="0.1" value="1.0" /></label>
+              <label>Texture resolution
+                <select id="texture-resolution">
+                  <option>16</option><option selected>64</option><option>128</option><option>256</option>
+                </select>
+              </label>
+              <label>Format
+                <select id="export-format">
+                  <option value="obj">OBJ</option>
+                  <option value="gltf">GLTF</option>
+                  <option value="glb">GLB</option>
+                  <option value="usd">USD</option>
+                </select>
+              </label>
             </div>
-            <div class="control">
-              <div class="control__label">
-                <span>Énergie créative</span>
-                <span id="variety-label" class="text-muted">0.55</span>
-              </div>
-              <input type="range" id="variety" min="0" max="1" step="0.01" value="0.55" />
-            </div>
-            <div class="control">
-              <div class="control__label">
-                <span>Structure</span>
-                <span id="structure-label" class="text-muted">0.40</span>
-              </div>
-              <input type="range" id="structure" min="0" max="1" step="0.01" value="0.4" />
-            </div>
-            <div class="control">
-              <div class="control__label">
-                <span>Graine</span>
-                <button class="chip" id="random-seed">Nouveau tirage</button>
-              </div>
-              <input type="number" id="seed" value="1337" min="1" step="1" />
-            </div>
-            <div class="actions">
-              <button id="generate" class="button button--primary">Générer un motif</button>
-              <button id="reset-textures" class="button button--ghost">Réinitialiser les textures</button>
+            <button id="run-convert" class="button button--primary">Convert + Export</button>
+            <div class="progress-wrap">
+              <progress id="progress" value="0" max="100"></progress>
+              <span id="progress-label">Idle</span>
             </div>
           </div>
-
-          <div class="card upload">
-            <div class="upload__header">
-              <h3>Textures détectées</h3>
-              <p class="text-muted" id="texture-count">0 bloc(s) prêt(s)</p>
+          <div class="viewer-card">
+            <h3>Model Preview</h3>
+            <canvas id="viewer" width="430" height="300"></canvas>
+            <div class="viewer-actions">
+              <button id="toggle-wireframe" class="button button--ghost">Wireframe</button>
+              <button id="toggle-texture" class="button button--ghost">Texture Preview</button>
             </div>
-            <div class="texture-grid" id="texture-grid" aria-live="polite"></div>
-            <div class="upload__hint">Glissez-déposez un .zip ou utilisez le bouton « Ajouter des textures ».</div>
           </div>
         </div>
       </section>
 
-      <section class="panel" id="preview">
-        <div class="panel__header">
-          <div>
-            <p class="eyebrow">Aperçu</p>
-            <h2>Motif généré</h2>
-            <p class="text-muted">Affichage fidèle aux blocs du pack de textures. Exportez en PNG pour vos plans ou inspirations.</p>
-          </div>
-          <div class="cta-group" id="export">
-            <button class="button" id="download">Télécharger le PNG</button>
-          </div>
-        </div>
-        <div class="canvas-wrapper">
-          <canvas id="pattern-canvas" width="720" height="720" aria-label="motif IA"></canvas>
-        </div>
+      <section class="panel">
+        <h2>Block Statistics</h2>
+        <ul id="stats" class="list stats"></ul>
       </section>
 
-      <section class="panel" id="how-it-works">
-        <div class="info-grid">
-          <div class="info-card">
-            <p class="eyebrow">1. Pack de textures</p>
-            <h3>Détection automatique</h3>
-            <p class="text-muted">On extrait chaque PNG ou JPEG du .zip. Aucun besoin de structure particulière, nous indexons tout ce qui ressemble à un bloc.</p>
-          </div>
-          <div class="info-card">
-            <p class="eyebrow">2. IA créatrice</p>
-            <h3>Bruit dirigé</h3>
-            <p class="text-muted">Un générateur pseudo-aléatoire s'appuie sur un champ de bruit lissé pour alterner répétition et découverte selon vos curseurs.</p>
-          </div>
-          <div class="info-card">
-            <p class="eyebrow">3. Export</p>
-            <h3>Canvas haute fidélité</h3>
-            <p class="text-muted">Le motif final est peint sur un canvas 1:1. Un clic sur « Télécharger » enregistre un PNG prêt à intégrer votre moodboard.</p>
-          </div>
-        </div>
+      <section class="panel">
+        <h2>Warnings / Compatibility</h2>
+        <ul id="warnings" class="list"></ul>
+      </section>
+
+      <section class="panel panel--wide">
+        <h2>Architecture Blueprint</h2>
+        <pre>/core
+  schematic-parser
+  minecraft-assets-loader
+  voxel-mesh-generator
+/export
+  obj-exporter
+  gltf-exporter
+  usd-exporter
+/ui
+  viewer
+  file-manager
+  settings
+</pre>
       </section>
     </main>
-
-    <footer class="footer">
-      <p>Pattern Studio — conçu pour les créateur·ice·s Minecraft. Sobre, futuriste, sans néon.</p>
-    </footer>
   </div>
-
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
